@@ -156,7 +156,7 @@ export class WebsocketController extends EventController implements EventControl
         return;
       }
 
-      if (Array.isArray(instance?.events) && instance?.events.includes(configEv)) {
+      if (EventController.matchesEvent(instance?.events, configEv)) {
         this.socket.of(`/${instanceName}`).emit(event, message);
 
         if (logEnabled) {

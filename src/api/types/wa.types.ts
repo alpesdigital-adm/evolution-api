@@ -26,6 +26,7 @@ export enum Events {
   CHATS_DELETE = 'chats.delete',
   GROUPS_UPSERT = 'groups.upsert',
   GROUPS_UPDATE = 'groups.update',
+  GROUP_JOIN_REQUEST = 'group.join-request',
   GROUP_PARTICIPANTS_UPDATE = 'group-participants.update',
   CALL = 'call',
   TYPEBOT_START = 'typebot.start',

@@ -245,7 +245,7 @@ export class RabbitmqController extends EventController implements EventControll
     };
 
     if (instanceRabbitmq?.enabled && this.amqpChannel) {
-      if (Array.isArray(rabbitmqLocal) && rabbitmqLocal.includes(we)) {
+      if (EventController.matchesEvent(rabbitmqLocal, we)) {
         const exchangeName = instanceName ?? rabbitmqExchangeName;
 
         let retry = 0;
@@ -374,10 +374,9 @@ export class RabbitmqController extends EventController implements EventControll
       if (events[event] === false) continue;
 
       try {
-        const queueName =
-          prefixKey !== ''
-            ? `${prefixKey}.${event.replace(/_/g, '.').toLowerCase()}`
-            : `${event.replace(/_/g, '.').toLowerCase()}`;
+        const routingKey = { GROUP_JOIN_REQUEST: 'group.join-request', GROUPS_UPDATE: 'groups.update' }[event] ?? event;
+        const eventName = routingKey.replace(/_/g, '.').toLowerCase();
+        const queueName = prefixKey ? `${prefixKey}.${eventName}` : eventName;
         const exchangeName = rabbitmqExchangeName;
 
         await this.amqpChannel.assertExchange(exchangeName, 'topic', {
@@ -393,7 +392,7 @@ export class RabbitmqController extends EventController implements EventControll
           },
         });
 
-        await this.amqpChannel.bindQueue(queueName, exchangeName, event);
+        await this.amqpChannel.bindQueue(queueName, exchangeName, routingKey);
 
         this.logger.info(`Global queue initialized: ${queueName}`);
       } catch (error) {

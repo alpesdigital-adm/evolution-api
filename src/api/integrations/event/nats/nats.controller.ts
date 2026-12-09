@@ -78,7 +78,7 @@ export class NatsController extends EventController implements EventControllerIn
 
     // Instância específica
     if (instanceNats?.enabled) {
-      if (Array.isArray(natsLocal) && natsLocal.includes(we)) {
+      if (EventController.matchesEvent(natsLocal, we)) {
         const subject = `${instanceName}.${event.toLowerCase()}`;
 
         try {
@@ -133,7 +133,9 @@ export class NatsController extends EventController implements EventControllerIn
     for (const event of eventKeys) {
       if (events[event] === false) continue;
 
-      const subject = prefixKey ? `${prefixKey}.${event.toLowerCase()}` : event.toLowerCase();
+      const eventName =
+        { GROUP_JOIN_REQUEST: 'group.join-request', GROUPS_UPDATE: 'groups.update' }[event] ?? event.toLowerCase();
+      const subject = prefixKey ? `${prefixKey}.${eventName}` : eventName;
 
       // Criar uma subscription para cada evento
       try {

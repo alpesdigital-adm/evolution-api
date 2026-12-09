@@ -103,7 +103,7 @@ export class WebhookController extends EventController implements EventControlle
     };
 
     if (local && instance?.enabled) {
-      if (Array.isArray(webhookLocal) && webhookLocal.includes(we)) {
+      if (EventController.matchesEvent(webhookLocal, we)) {
         let baseURL: string;
 
         if (instance?.webhookByEvents) {
