@@ -61,7 +61,15 @@ export class InstanceRouter extends RouterBroker {
           request: req,
           schema: null,
           ClassRef: InstanceDto,
-          execute: (instance) => instanceController.fetchInstances(instance, key),
+          // A query de fetchInstances e filtro de leitura (o manager pede ?instanceId=), nao troca de instancia:
+          // o sanitizador do dataValidate descarta instanceName/instanceId da query, entao lemos aqui.
+          execute: (instance) => {
+            const filtro = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+            return instanceController.fetchInstances(
+              { ...instance, instanceName: filtro(req.query.instanceName), instanceId: filtro(req.query.instanceId) },
+              key,
+            );
+          },
         });
 
         return res.status(HttpStatus.OK).json(response);
