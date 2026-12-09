@@ -135,6 +135,13 @@ export class EventController {
     return data;
   }
 
+  protected static matchesEvent(events: unknown, event: string): boolean {
+    return (
+      Array.isArray(events) &&
+      (events.includes(event) || (event === 'GROUPS_UPDATE' && events.includes('GROUP_UPDATE')))
+    );
+  }
+
   public static readonly events = [
     'APPLICATION_STARTUP',
     'QRCODE_UPDATED',
@@ -155,6 +162,8 @@ export class EventController {
     'CHATS_DELETE',
     'GROUPS_UPSERT',
     'GROUP_UPDATE',
+    'GROUPS_UPDATE',
+    'GROUP_JOIN_REQUEST',
     'GROUP_PARTICIPANTS_UPDATE',
     'CONNECTION_UPDATE',
     'LABELS_EDIT',

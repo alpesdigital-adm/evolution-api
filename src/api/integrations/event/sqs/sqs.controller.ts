@@ -119,12 +119,17 @@ export class SqsController extends EventController implements EventControllerInt
         }
       }
 
-      if (Array.isArray(sqsEvents) && sqsEvents.includes(we)) {
+      if (EventController.matchesEvent(sqsEvents, we)) {
         const prefixName = sqsConfig.GLOBAL_ENABLED ? sqsConfig.GLOBAL_PREFIX_NAME : instanceName;
+        let queueEvent = event.replace('.', '_').toLowerCase();
+        if (we === 'GROUP_JOIN_REQUEST') {
+          queueEvent = we.toLowerCase();
+        } else if (we === 'GROUPS_UPDATE' && !sqsEvents.includes(we)) {
+          queueEvent = 'group_update';
+        }
+
         const eventFormatted =
-          sqsConfig.GLOBAL_ENABLED && sqsConfig.GLOBAL_FORCE_SINGLE_QUEUE
-            ? 'singlequeue'
-            : `${event.replace('.', '_').toLowerCase()}`;
+          sqsConfig.GLOBAL_ENABLED && sqsConfig.GLOBAL_FORCE_SINGLE_QUEUE ? 'singlequeue' : queueEvent;
         const queueName = `${prefixName}_${eventFormatted}.fifo`;
         const sqsUrl = `https://sqs.${sqsConfig.REGION}.amazonaws.com/${sqsConfig.ACCOUNT_ID}/${queueName}`;
 
