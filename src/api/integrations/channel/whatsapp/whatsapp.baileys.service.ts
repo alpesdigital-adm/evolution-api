@@ -2065,6 +2065,20 @@ export class BaileysStartupService extends ChannelStartupService {
                 this.groupHandler['groups.update'](payload);
               }
 
+              if (events['group.join-request']) {
+                const { id, author, authorPn, participant, participantPn, action, method } =
+                  events['group.join-request'];
+                this.sendDataWebhook(Events.GROUP_JOIN_REQUEST, {
+                  id,
+                  author,
+                  authorPn,
+                  participant,
+                  participantPn,
+                  action,
+                  method,
+                });
+              }
+
               if (events['group-participants.update']) {
                 const payload = events['group-participants.update'] as any;
                 this.groupHandler['group-participants.update'](payload);

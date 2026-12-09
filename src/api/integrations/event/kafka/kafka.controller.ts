@@ -185,11 +185,8 @@ export class KafkaController extends EventController implements EventControllerI
     const kafkaConfig = configService.get<Kafka>('KAFKA');
     const prefix = kafkaConfig.TOPIC_PREFIX || 'evolution';
 
-    if (isGlobal) {
-      return `${prefix}.global.${event.toLowerCase().replace(/_/g, '.')}`;
-    } else {
-      return `${prefix}.${instanceName}.${event.toLowerCase().replace(/_/g, '.')}`;
-    }
+    const topic = event === 'GROUP_JOIN_REQUEST' ? 'group.join-request' : event.toLowerCase().replace(/_/g, '.');
+    return `${prefix}.${isGlobal ? 'global' : instanceName}.${topic}`;
   }
 
   private handleConnectionLoss(): void {
@@ -299,7 +296,7 @@ export class KafkaController extends EventController implements EventControllerI
     const messageValue = JSON.stringify(message);
 
     // Instance-specific events
-    if (instanceKafka?.enabled && this.producer && Array.isArray(kafkaLocal) && kafkaLocal.includes(we)) {
+    if (instanceKafka?.enabled && this.producer && EventController.matchesEvent(kafkaLocal, we)) {
       const topicName = this.getTopicName(event, false, instanceName);
 
       let retry = 0;

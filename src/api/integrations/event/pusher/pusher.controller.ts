@@ -162,7 +162,7 @@ export class PusherController extends EventController implements EventController
     }
     if (local && instance && instance.enabled) {
       const pusherLocalEvents = instance.events;
-      if (Array.isArray(pusherLocalEvents) && pusherLocalEvents.includes(we)) {
+      if (EventController.matchesEvent(pusherLocalEvents, we)) {
         if (enabledLog) {
           this.logger.log({
             local: `${origin}.sendData-Pusher`,
